@@ -34,7 +34,11 @@ func GetStatus(client *cloudformation.Client, stackname *string) (*[]ResourceSta
 	}
 	resp, err := client.DescribeStackResources(context.Background(), params)
 	if err != nil {
-		slog.Error("Error in getting stack status, here is why: ", err)
+		slog.Error("Failed to describe stack resources",
+			slog.String("stack_name", *stackname),
+			slog.String("operation", "DescribeStackResources"),
+			slog.String("error", err.Error()),
+		)
 		return nil, err
 	}
 
@@ -44,5 +48,11 @@ func GetStatus(client *cloudformation.Client, stackname *string) (*[]ResourceSta
 			Status:    string(resource.ResourceStatus),
 		})
 	}
+
+	slog.Info("Successfully retrieved stack resources",
+		slog.String("stack_name", *stackname),
+		slog.Int("resource_count", len(*states)),
+	)
+
 	return states, nil
 }
